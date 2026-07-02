@@ -7,6 +7,7 @@ import { useTheme } from "../theme";
 import { DRAG_REGION_HEIGHT } from "../utils/platform";
 import { formatDateTime } from "../utils/dateTime";
 import { ImportIcon, ExportIcon, TrashIcon, CopyIcon, CheckIcon, SearchIcon, SyncIcon } from "./Icons";
+import { useTranslation } from "../utils/i18n";
 
 interface SidebarProps {
   conversations: ConversationSummary[];
@@ -52,6 +53,7 @@ export function Sidebar({
   onCancelList,
   onCancelFull,
 }: SidebarProps) {
+  const { t: translate } = useTranslation();
   const t = useTheme();
   const [showSwitcher, setShowSwitcher] = useState(false);
   const switcherTriggerRef = useRef<HTMLDivElement>(null);
@@ -158,20 +160,20 @@ export function Sidebar({
   const otherAccounts = accounts.filter((a) => a.id !== currentAccount.id);
   const conversationSortTitle =
     conversationSortMode === "size_desc"
-      ? "当前按数量倒序（消息条数），点击切换为按媒体数量倒序"
+      ? translate("sidebar.sortTooltip.countDesc")
       : conversationSortMode === "media_desc"
-        ? "当前按媒体数量倒序，点击切换为按创建时间新到旧"
+        ? translate("sidebar.sortTooltip.mediaDesc")
         : conversationSortMode === "created_desc"
-          ? "当前按创建时间新到旧，点击切换为按更新时间新到旧"
-          : "当前按更新时间新到旧，点击切换为按数量倒序（消息条数）";
+          ? translate("sidebar.sortTooltip.createdDesc")
+          : translate("sidebar.sortTooltip.updatedDesc");
   const conversationSortLabel =
     conversationSortMode === "size_desc"
-      ? "数量↓"
+      ? translate("sidebar.sort.countDesc")
       : conversationSortMode === "media_desc"
-        ? "媒体↓"
+        ? translate("sidebar.sort.mediaDesc")
         : conversationSortMode === "created_desc"
-          ? "创建↓"
-          : "最新↓";
+          ? translate("sidebar.sort.createdDesc")
+          : translate("sidebar.sort.updatedDesc");
 
   useEffect(() => {
     if (disableAccountSwitch && showSwitcher) {
@@ -208,11 +210,11 @@ export function Sidebar({
       <div style={{ flex: 1, minHeight: 0, padding: "0 0 4px", minWidth: 260, display: "flex", flexDirection: "column" }}>
         <div style={{ padding: "2px 12px 6px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <span style={{ fontSize: 11, fontWeight: 600, color: t.textMuted, letterSpacing: 0.5, textTransform: "uppercase" }}>
-            对话历史
+            {translate("sidebar.history")}
           </span>
           <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
             <button
-              title="搜索对话内容"
+              title={translate("sidebar.searchTooltip")}
               onClick={(e) => {
                 e.stopPropagation();
                 setShowSearch(true);
@@ -241,7 +243,7 @@ export function Sidebar({
             </button>
             {/* 导入按钮 */}
             <button
-              title="导入 ZIP 压缩包到当前账号"
+              title={translate("sidebar.importTooltip")}
               onClick={(e) => {
                 e.stopPropagation();
                 onImport?.();
@@ -271,7 +273,7 @@ export function Sidebar({
             </button>
             {/* 导出按钮 */}
             <button
-              title="导出当前账号数据"
+              title={translate("sidebar.exportTooltip")}
               onClick={(e) => {
                 e.stopPropagation();
                 onOpenExportModal?.();
@@ -337,7 +339,7 @@ export function Sidebar({
                 if (clearingAccountData || disableClearAccountData) return;
                 onClearAccountData();
               }}
-              title="清空当前账号数据"
+              title={translate("sidebar.clearDataTooltip")}
               style={{
                 width: 22,
                 height: 22,
@@ -402,7 +404,7 @@ export function Sidebar({
                   ref={searchInputRef}
                   className="search-input"
                   type="text"
-                  placeholder="搜索对话内容..."
+                  placeholder={translate("sidebar.searchPlaceholder")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   style={{
@@ -431,9 +433,9 @@ export function Sidebar({
               <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 8px 8px" }}>
                 {searchQuery.trim() ? (
                   searching ? (
-                    <div style={{ padding: "12px 8px", fontSize: 13, color: t.textMuted }}>搜索中...</div>
+                    <div style={{ padding: "12px 8px", fontSize: 13, color: t.textMuted }}>{translate("sidebar.searching")}</div>
                   ) : searchResults.length === 0 ? (
-                    <div style={{ padding: "12px 8px", fontSize: 13, color: t.textMuted }}>无匹配结果</div>
+                    <div style={{ padding: "12px 8px", fontSize: 13, color: t.textMuted }}>{translate("sidebar.searchEmpty")}</div>
                   ) : (
                     searchResults.map((r, i) => (
                       <div
@@ -466,7 +468,7 @@ export function Sidebar({
                     ))
                   )
                 ) : (
-                  <div style={{ padding: "12px 8px", fontSize: 13, color: t.textMuted }}>输入关键词搜索对话内容</div>
+                  <div style={{ padding: "12px 8px", fontSize: 13, color: t.textMuted }}>{translate("sidebar.searchHint")}</div>
                 )}
               </div>
             </div>
@@ -475,7 +477,7 @@ export function Sidebar({
         )}
         {conversations.length === 0 ? (
           <div style={{ padding: "10px 14px", fontSize: 12, color: t.textMuted }}>
-            暂无列表数据，点击底部列表同步按钮拉取
+            {translate("sidebar.emptyList")}
           </div>
         ) : (
           <div style={{ flex: 1, minHeight: 0 }}>
@@ -595,7 +597,7 @@ export function Sidebar({
               onClick={(e) => e.stopPropagation()}
             >
               <div style={{ fontSize: 12, color: t.text, marginBottom: 8 }}>
-                {cancelConfirm === "list" ? "终止同步？" : "终止同步？"}
+                {cancelConfirm === "list" ? translate("sidebar.stopSyncPrompt") : translate("sidebar.stopSyncPrompt")}
               </div>
               <div style={{ display: "flex", gap: 6 }}>
                 <button
@@ -610,7 +612,7 @@ export function Sidebar({
                     fontSize: 12, fontWeight: 600, cursor: "pointer",
                   }}
                 >
-                  终止
+                  {translate("common.stop")}
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); setCancelConfirm(null); }}
@@ -621,7 +623,7 @@ export function Sidebar({
                     fontSize: 12, cursor: "pointer",
                   }}
                 >
-                  继续
+                  {translate("common.continue")}
                 </button>
               </div>
             </div>
@@ -644,7 +646,7 @@ export function Sidebar({
               }
               if (!fullSyncing) onSyncList();
             }}
-            title={listSyncing ? "点击终止列表同步" : "同步列表"}
+            title={listSyncing ? translate("sidebar.syncListStop") : translate("sidebar.syncList")}
             style={{
               height: 22,
               borderRadius: 6,
@@ -680,7 +682,7 @@ export function Sidebar({
               }
               if (!listSyncing) onSyncFull();
             }}
-            title={fullSyncing ? "点击终止完全同步" : "完全同步（先列表后逐会话）"}
+            title={fullSyncing ? translate("sidebar.syncFullStop") : translate("sidebar.syncFull")}
             style={{
               height: 22,
               borderRadius: 6,
@@ -742,7 +744,7 @@ export function Sidebar({
               cursor: "pointer",
             }}
           >
-            删除此对话
+            {translate("sidebar.ctx.delete")}
           </button>
         </div>
       )}
@@ -759,6 +761,7 @@ function ConversationItem({ conversation, selected, onClick, syncing, onSync, so
   sortMode?: string;
   onContextMenu?: (e: React.MouseEvent<HTMLDivElement>) => void;
 }) {
+  const { t: translate } = useTranslation();
   const t = useTheme();
   const [copied, setCopied] = useState(false);
   const isLost = conversation.status === "lost";
@@ -786,7 +789,7 @@ function ConversationItem({ conversation, selected, onClick, syncing, onSync, so
     >
       {isLost && (
         <span
-          title="该会话在远端已不存在"
+          title={translate("sidebar.conv.remoteDeleted")}
           style={{ fontSize: 12, lineHeight: 1, flexShrink: 0 }}
         >
           ❌
@@ -794,7 +797,7 @@ function ConversationItem({ conversation, selected, onClick, syncing, onSync, so
       )}
       {conversation.hasFailedData && (
         <span
-          title="该会话存在失败数据（通常是媒体下载失败）"
+          title={translate("sidebar.conv.failedData")}
           style={{ fontSize: 12, lineHeight: 1, flexShrink: 0 }}
         >
           ⚠️
@@ -807,13 +810,13 @@ function ConversationItem({ conversation, selected, onClick, syncing, onSync, so
         <div style={{ fontSize: 11, color: isLost ? lostMetaColor : t.textMuted, display: "flex", alignItems: "center", gap: 4 }}>
           <span>{formatDateTime(sortMode === "created_desc" && conversation.createdAt ? conversation.createdAt : conversation.updatedAt)}</span>
           <span style={{ color: isLost ? lostMetaColor : t.textMuted, opacity: 0.6 }}>·</span>
-          <span>{conversation.messageCount} 条</span>
+          <span>{translate("sidebar.conv.messageCount", { count: conversation.messageCount ?? 0 })}</span>
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 1, marginLeft: 3, marginRight: -2 }}>
         <button
           onClick={(e) => { e.stopPropagation(); handleCopyConversationId(); }}
-          title={copied ? "已复制" : "复制对话 ID"}
+          title={copied ? translate("sidebar.conv.copied") : translate("sidebar.conv.copyId")}
           style={{ width: 24, height: 24, borderRadius: 7, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "background 0.15s" }}
           onMouseEnter={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).style.background = t.btnHoverBg; }}
           onMouseLeave={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).style.background = "transparent"; }}
@@ -822,7 +825,7 @@ function ConversationItem({ conversation, selected, onClick, syncing, onSync, so
         </button>
         <button
           onClick={(e) => { e.stopPropagation(); onSync(); }}
-          title="同步此对话"
+          title={translate("sidebar.conv.syncConv")}
           style={{ width: 24, height: 24, borderRadius: 7, border: "none", background: "transparent", cursor: syncing ? "default" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "background 0.15s" }}
           onMouseEnter={(e) => { e.stopPropagation(); if (!syncing) (e.currentTarget as HTMLElement).style.background = t.btnHoverBg; }}
           onMouseLeave={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).style.background = "transparent"; }}
@@ -835,9 +838,10 @@ function ConversationItem({ conversation, selected, onClick, syncing, onSync, so
 }
 
 function PendingDot() {
+  const { t: translate } = useTranslation();
   return (
     <span
-      title="列表同步未完成"
+      title={translate("sidebar.syncIncomplete")}
       style={{
         width: 7,
         height: 7,

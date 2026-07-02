@@ -5,7 +5,8 @@ import { useTheme } from "../theme";
 import { TOP_BAR_HEIGHT } from "../utils/platform";
 import { formatDateTime } from "../utils/dateTime";
 import { hoverHandlers } from "../utils/hoverHandlers";
-import { SidebarIcon, MoonIcon, SunIcon, ExternalLinkIcon, LogoutIcon, TrashIcon } from "./Icons";
+import { SidebarIcon, MoonIcon, SunIcon, ExternalLinkIcon, LogoutIcon, TrashIcon, SettingsIcon } from "./Icons";
+import { useTranslation } from "../utils/i18n";
 
 interface TopBarProps {
   selectedConversation: Conversation | null;
@@ -18,6 +19,7 @@ interface TopBarProps {
   onLogout: () => void;
   authuser?: string | null;
   onClearConversation?: () => void;
+  onOpenSettings?: () => void;
 }
 
 export function TopBar({
@@ -27,15 +29,17 @@ export function TopBar({
   onToggleSidebar,
   isDark, onToggleDark, disableLogout = false, onLogout,
   authuser = null, onClearConversation,
+  onOpenSettings,
 }: TopBarProps) {
-  const t = useTheme();
+  const { t } = useTranslation();
+  const theme = useTheme();
   const imageCount = Math.max(0, selectedSummary?.imageCount ?? 0);
   const videoCount = Math.max(0, selectedSummary?.videoCount ?? 0);
   const createdAt = selectedConversation?.createdAt || selectedSummary?.updatedAt || "";
   const subtitleParts: string[] = [];
-  if (imageCount > 0) subtitleParts.push(`图片 ${imageCount}`);
-  if (videoCount > 0) subtitleParts.push(`视频 ${videoCount}`);
-  subtitleParts.push(`创建于 ${formatDateTime(createdAt)}`);
+  if (imageCount > 0) subtitleParts.push(t("topbar.imageCount", { count: imageCount }));
+  if (videoCount > 0) subtitleParts.push(t("topbar.videoCount", { count: videoCount }));
+  if (createdAt) subtitleParts.push(t("topbar.createdAt", { time: formatDateTime(createdAt) }));
   const subtitle = subtitleParts.join(" · ");
 
   return (
@@ -49,7 +53,7 @@ export function TopBar({
         paddingLeft: 12,
         paddingRight: 12,
         position: "relative",
-        background: t.topBarBg,
+        background: theme.topBarBg,
         backdropFilter: "blur(30px) saturate(112%)",
         WebkitBackdropFilter: "blur(30px) saturate(112%)",
       }}
@@ -57,15 +61,15 @@ export function TopBar({
       {/* Toggle sidebar button */}
       <button
         onClick={onToggleSidebar}
-        title={sidebarCollapsed ? "展开侧边栏" : "收起侧边栏"}
+        title={sidebarCollapsed ? t("topbar.expandSidebar") : t("topbar.collapseSidebar")}
         style={{
           ...iconBtn(),
           marginLeft: sidebarCollapsed ? 68 : 0,
           transition: "background 0.15s, margin-left 0.25s cubic-bezier(0.4,0,0.2,1)",
         }}
-        {...hoverHandlers(t.btnHoverBg)}
+        {...hoverHandlers(theme.btnHoverBg)}
       >
-        <SidebarIcon collapsed={sidebarCollapsed} color={t.textSub} />
+        <SidebarIcon collapsed={sidebarCollapsed} color={theme.textSub} />
       </button>
 
       {/* Title - centered and width-constrained to avoid overlapping controls */}
@@ -88,7 +92,7 @@ export function TopBar({
             style={{
               fontSize: 13,
               fontWeight: 600,
-              color: t.text,
+              color: theme.text,
               width: "60%",
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -100,7 +104,7 @@ export function TopBar({
           <div
             style={{
               fontSize: 11,
-              color: t.textSub,
+              color: theme.textSub,
               marginTop: 1,
               width: "60%",
               overflow: "hidden",
@@ -113,17 +117,17 @@ export function TopBar({
         </div>
       )}
 
-      {/* Right: open in browser + dark mode toggle + logout */}
+      {/* Right: open in browser + dark mode toggle + settings + logout */}
       <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 4 }}>
         {/* Clear current conversation detail */}
         {selectedConversation && (
           <button
             onClick={() => onClearConversation?.()}
-            title="清除当前对话内容"
+            title={t("topbar.clearConversation")}
             style={iconBtn()}
-            {...hoverHandlers(t.btnHoverBg)}
+            {...hoverHandlers(theme.btnHoverBg)}
           >
-            <TrashIcon color={t.textSub} />
+            <TrashIcon color={theme.textSub} />
           </button>
         )}
         {/* Open in Gemini */}
@@ -134,21 +138,30 @@ export function TopBar({
               const au = authuser ?? "0";
               void openUrl(`https://gemini.google.com/u/${au}/app/${bareId}`);
             }}
-            title="在浏览器中打开"
+            title={t("topbar.openInBrowser")}
             style={iconBtn()}
-            {...hoverHandlers(t.btnHoverBg)}
+            {...hoverHandlers(theme.btnHoverBg)}
           >
-            <ExternalLinkIcon color={t.textSub} />
+            <ExternalLinkIcon color={theme.textSub} />
           </button>
         )}
+        {/* Settings modal */}
+        <button
+          onClick={onOpenSettings}
+          title={t("app.settings")}
+          style={iconBtn()}
+          {...hoverHandlers(theme.btnHoverBg)}
+        >
+          <SettingsIcon color={theme.textSub} />
+        </button>
         {/* Dark mode toggle */}
         <button
           onClick={onToggleDark}
-          title={isDark ? "切换到亮色模式" : "切换到暗色模式"}
+          title={isDark ? t("app.lightMode") : t("app.darkMode")}
           style={iconBtn()}
-          {...hoverHandlers(t.btnHoverBg)}
+          {...hoverHandlers(theme.btnHoverBg)}
         >
-          {isDark ? <SunIcon color={t.textSub} /> : <MoonIcon color={t.textSub} />}
+          {isDark ? <SunIcon color={theme.textSub} /> : <MoonIcon color={theme.textSub} />}
         </button>
 
         {/* Logout */}
@@ -157,11 +170,11 @@ export function TopBar({
             if (disableLogout) return;
             onLogout();
           }}
-          title="退出账号"
+          title={t("topbar.logout")}
           style={{ ...iconBtn(), opacity: disableLogout ? 0.55 : 1, cursor: disableLogout ? "default" : "pointer" }}
-          {...(!disableLogout ? hoverHandlers(t.btnHoverBg) : {})}
+          {...(!disableLogout ? hoverHandlers(theme.btnHoverBg) : {})}
         >
-          <LogoutIcon color={t.textSub} />
+          <LogoutIcon color={theme.textSub} />
         </button>
       </div>
     </div>
@@ -183,4 +196,3 @@ function iconBtn(): React.CSSProperties {
     transition: "background 0.15s",
   };
 }
-

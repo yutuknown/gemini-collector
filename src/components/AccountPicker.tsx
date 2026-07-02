@@ -4,6 +4,7 @@ import { useTheme } from "../theme";
 import { IS_WINDOWS } from "../utils/platform";
 import { hoverHandlers } from "../utils/hoverHandlers";
 import { SpinnerIcon, SunIcon, MoonIcon, SyncIcon } from "./Icons";
+import { useTranslation } from "../utils/i18n";
 
 interface AccountPickerProps {
   accounts: Account[];
@@ -17,6 +18,7 @@ interface AccountPickerProps {
 }
 
 export function AccountPicker({ accounts, loading, importError, onSelect, isDark, onToggleDark, onReload, reloading }: AccountPickerProps) {
+  const { t: translate } = useTranslation();
   const t = useTheme();
 
   return (
@@ -27,7 +29,7 @@ export function AccountPicker({ accounts, loading, importError, onSelect, isDark
       {/* Dark mode toggle */}
       <button
         onClick={onToggleDark}
-        title={isDark ? "切换到亮色模式" : "切换到暗色模式"}
+        title={isDark ? translate("app.lightMode") : translate("app.darkMode")}
         style={{ position: "absolute", top: 14, right: 14, width: 28, height: 28, borderRadius: 7, border: "none", background: t.topBarBg, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background 0.15s", backdropFilter: "blur(24px) saturate(112%)", WebkitBackdropFilter: "blur(24px) saturate(112%)" }}
         {...hoverHandlers(t.btnHoverBg)}
       >
@@ -40,7 +42,7 @@ export function AccountPicker({ accounts, loading, importError, onSelect, isDark
           <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" /></svg>
         </div>
         <div style={{ fontSize: 22, fontWeight: 700, color: t.text, letterSpacing: -0.3 }}>Gemini Chat</div>
-        <div style={{ fontSize: 13, color: t.textSub, marginTop: 4 }}>选择要使用的账号</div>
+        <div style={{ fontSize: 13, color: t.textSub, marginTop: 4 }}>{translate("account.title")}</div>
       </div>
 
       {/* Reload icon — right above the card */}
@@ -48,7 +50,7 @@ export function AccountPicker({ accounts, loading, importError, onSelect, isDark
         <button
           onClick={onReload}
           disabled={reloading || loading}
-          title="重新检测账号"
+          title={translate("account.recheck")}
           style={{ marginBottom: 6, background: "transparent", border: "none", cursor: reloading || loading ? "default" : "pointer", padding: 6, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", opacity: reloading || loading ? 0.4 : 0.5, transition: "opacity 0.15s" }}
           onMouseEnter={(e) => { if (!reloading && !loading) (e.currentTarget as HTMLElement).style.opacity = "0.85"; }}
           onMouseLeave={(e) => { if (!reloading && !loading) (e.currentTarget as HTMLElement).style.opacity = "0.5"; }}
@@ -69,12 +71,11 @@ export function AccountPicker({ accounts, loading, importError, onSelect, isDark
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "28px 24px" }}>
             <div style={{ fontSize: 13, color: t.textSub, textAlign: "center", lineHeight: 1.6 }}>
               {IS_WINDOWS ? (<>
-                未找到本地账号数据。<br />
-                请点击下方按钮登录 Google 账号。
+                {translate("account.noDataTitle")}<br />
+                {translate("account.noDataDesc")}
               </>) : (<>
-                未找到本地账号数据。<br />
-                应用已自动尝试从本地浏览器 Cookies 导入账号。<br />
-                请确认已在 Chrome 登录 Gemini 后重新打开应用。
+                {translate("account.noDataTitle")}<br />
+                <span style={{ whiteSpace: "pre-wrap" }}>{translate("account.autoImportDesc")}</span>
               </>)}
             </div>
             {IS_WINDOWS && onReload && (
@@ -95,7 +96,7 @@ export function AccountPicker({ accounts, loading, importError, onSelect, isDark
                   transition: "opacity 0.15s",
                 }}
               >
-                {reloading ? "正在等待登录..." : "登录 Google 账号"}
+                {reloading ? translate("account.waitingLogin") : translate("account.login")}
               </button>
             )}
             {importError && (
@@ -108,7 +109,7 @@ export function AccountPicker({ accounts, loading, importError, onSelect, isDark
                 border: `1px solid ${t.isDark ? "rgba(239,68,68,0.25)" : "rgba(239,68,68,0.2)"}`,
               }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: t.isDark ? "#f87171" : "#dc2626", marginBottom: 6 }}>
-                  诊断信息
+                  {translate("account.diagnostics")}
                 </div>
                 <pre style={{
                   fontSize: 11,
@@ -143,6 +144,7 @@ export function AccountPicker({ accounts, loading, importError, onSelect, isDark
 }
 
 function AccountRow({ account, showDivider, onClick }: { account: Account; showDivider: boolean; onClick: () => void }) {
+  const { t: translate } = useTranslation();
   const t = useTheme();
   const [hovered, setHovered] = React.useState(false);
 
@@ -161,7 +163,7 @@ function AccountRow({ account, showDivider, onClick }: { account: Account; showD
           <div style={{ fontSize: 14, fontWeight: 600, color: t.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{account.name}</div>
           {account.listSyncPending && (
             <span
-              title="列表同步未完成"
+              title={translate("sidebar.syncIncomplete")}
               style={{
                 width: 8,
                 height: 8,
@@ -176,8 +178,8 @@ function AccountRow({ account, showDivider, onClick }: { account: Account; showD
         <div style={{ fontSize: 12, color: t.textSub, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 }}>{account.email}</div>
       </div>
       <div style={{ textAlign: "right", flexShrink: 0 }}>
-        <div style={{ fontSize: 12, color: t.textMuted }}>{account.conversationCount} 条对话</div>
-        <div style={{ fontSize: 11, color: t.textMuted, marginTop: 1 }}>{account.lastSyncAt ? account.lastSyncAt.slice(0, 10) : "未同步"}</div>
+        <div style={{ fontSize: 12, color: t.textMuted }}>{translate("account.convCount", { count: account.conversationCount ?? 0 })}</div>
+        <div style={{ fontSize: 11, color: t.textMuted, marginTop: 1 }}>{account.lastSyncAt ? account.lastSyncAt.slice(0, 10) : translate("account.notSynced")}</div>
       </div>
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={t.textMuted} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
     </div>

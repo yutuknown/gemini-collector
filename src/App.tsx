@@ -9,6 +9,7 @@ import { ChatView } from "./components/ChatView";
 import { AccountPicker } from "./components/AccountPicker";
 import { Account, Conversation, ConversationSummary } from "./data/types";
 import { ThemeContext, lightTheme, darkTheme } from "./theme";
+import { SettingsModal } from "./components/SettingsModal";
 
 type Screen = "account-picker" | "chat";
 import { IS_WINDOWS } from "./utils/platform";
@@ -298,6 +299,7 @@ function App() {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [conversationSortMode, setConversationSortMode] = useState<ConversationSortMode>("updated_desc");
   const [isDark, setIsDark] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const autoSyncAttemptedAtRef = useRef<Map<string, number>>(new Map());
   const hasSyncingRef = useRef(false);
   const syncingIdsRef = useRef<string[]>([]);
@@ -1093,6 +1095,7 @@ function App() {
               setSelectedId(null);
               setScreen("account-picker");
             }}
+            onOpenSettings={() => setIsSettingsOpen(true)}
             authuser={currentAccount.authuser}
             onClearConversation={async () => {
               if (!currentAccount || !selectedId) return;
@@ -1384,6 +1387,9 @@ function App() {
             </div>
           </div>
         </>
+      )}
+      {isSettingsOpen && (
+        <SettingsModal onClose={() => setIsSettingsOpen(false)} />
       )}
     </ThemeContext.Provider>
   );
