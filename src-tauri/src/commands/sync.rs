@@ -1,5 +1,5 @@
 use crate::worker_host::{self, EnqueueJobRequest};
-use crate::export::resolve_account_id_arg;
+use crate::export::zip::resolve_account_id_arg;
 
 #[tauri::command]
 pub async fn enqueue_job(req: EnqueueJobRequest) -> Result<String, String> {

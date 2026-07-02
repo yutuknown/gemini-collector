@@ -14,12 +14,6 @@ mod worker_host;
 pub mod commands;
 
 use std::path::Path;
-#[cfg(target_os = "windows")]
-use tauri::Emitter;
-use tauri::Manager;
-use worker_host::EnqueueJobRequest;
-
-use export::{resolve_account_id_arg, value_to_non_empty_string};
 use str_err::ToStringErr;
 
 pub(crate) fn read_account_registry_entry(data_dir: &Path, account_id: &str) -> Result<serde_json::Value, String> {
@@ -166,12 +160,12 @@ pub fn run() {
             commands::accounts::clear_account_data,
             commands::sync::enqueue_job,
             commands::sync::cancel_job,
-            export::get_account_export_stats,
-            export::get_account_range_bytes,
-            export::export_account_zip,
-            export::export_account_kelivo,
-            export::export_account_kelivo_split,
-            export::export_bulk_multi_format,
+            export::zip::get_account_export_stats,
+            export::zip::get_account_range_bytes,
+            export::zip::export_account_zip,
+            export::kelivo::export_account_kelivo,
+            export::kelivo::export_account_kelivo_split,
+            export::multi::export_bulk_multi_format,
             import::import_account_zip,
             commands::conversations::delete_conversation,
             commands::conversations::clear_conversation_data,
