@@ -1,7 +1,7 @@
 {
   "name": "gemini-collector",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Back up Google Gemini conversations and AI-generated media locally",
   "author": "FirenzeLor",
   "repository": "https://github.com/FirenzeLor/gemini-collector",
