@@ -4,7 +4,11 @@
 //! Phase 4 只实现"能发请求、能拿数据、能下媒体"的 API 能力层；
 //! 编排逻辑（断点续传状态机、进度推送、cancel check）留给 Phase 5。
 
-pub mod api;
+pub mod auth;
+pub mod chat;
+pub mod account;
+pub mod models;
+pub mod error;
 pub mod batchexecute;
 pub mod http_client;
 pub mod media_download;

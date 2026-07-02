@@ -9,7 +9,7 @@ import { ChatView } from "./components/ChatView";
 import { AccountPicker } from "./components/AccountPicker";
 import { Account, Conversation, ConversationSummary } from "./data/types";
 import { ThemeContext, lightTheme, darkTheme } from "./theme";
-import { SettingsModal } from "./components/SettingsModal";
+import { SettingsModal } from "./components/Settings/SettingsModal";
 
 type Screen = "account-picker" | "chat";
 import { IS_WINDOWS } from "./utils/platform";
