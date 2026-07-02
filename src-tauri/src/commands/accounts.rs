@@ -1,5 +1,5 @@
 use std::path::Path;
-use tauri::Manager;
+use tauri::{Manager, Emitter};
 use crate::export::value_to_non_empty_string;
 use crate::str_err::ToStringErr;
 use crate::protocol;
