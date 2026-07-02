@@ -14,6 +14,7 @@ mod worker_host;
 pub mod commands;
 
 use std::path::Path;
+use tauri::Manager;
 use str_err::ToStringErr;
 
 pub(crate) fn read_account_registry_entry(data_dir: &Path, account_id: &str) -> Result<serde_json::Value, String> {
